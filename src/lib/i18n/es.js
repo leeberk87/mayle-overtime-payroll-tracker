@@ -275,6 +275,7 @@ const es = {
     requestDeletionDesc: 'Por favor proporciona un motivo para eliminar este adelanto. Tu solicitud será revisada por el administrador.',
     deletionReasonPlaceholder: 'Motivo (ej. ingresado por error)',
     submitRequest: 'Enviar Solicitud',
+    paymentLabel: 'Pago',
   },
   summaryCard: {
     title: 'Resumen Mensual',

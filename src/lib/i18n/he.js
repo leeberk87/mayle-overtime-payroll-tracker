@@ -275,6 +275,7 @@ const he = {
     requestDeletionDesc: 'אנא ספק סיבה למחיקת מקדמה זו. בקשתך תיבדק על ידי המנהל.',
     deletionReasonPlaceholder: 'סיבה למחיקה (לדוגמה, הוזן בטעות)',
     submitRequest: 'שלח בקשה',
+    paymentLabel: 'תשלום',
   },
   summaryCard: {
     title: 'סיכום חודשי',

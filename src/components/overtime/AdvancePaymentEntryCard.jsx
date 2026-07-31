@@ -24,12 +24,15 @@ export default function AdvancePaymentEntryCard({ entry, onDelete, onEdit, onReq
     <div className="bg-card rounded-xl border border-border p-4 flex items-start justify-between shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-start gap-3">
         <div className="p-2 bg-red-50 dark:bg-red-950/30 rounded-lg mt-0.5 flex-shrink-0">
-          <Wallet className="w-4 h-4 text-red-600 dark:text-red-500" />
+          <span className="text-[10px] font-medium text-red-600 dark:text-red-500 uppercase tracking-wide">{t('advanceCard.paymentLabel')}</span>
         </div>
         <div>
-          <p className="font-semibold text-foreground leading-tight">{entry.description}</p>
-          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-            <p className="text-xs text-muted-foreground">{format(parsedDate, 'EEE, MMM d')}</p>
+          <p className="text-sm font-medium text-foreground">{format(parsedDate, 'EEE, MMM d')}</p>
+          <div className="flex items-center gap-1.5 mt-0.5 text-muted-foreground text-xs">
+            <Wallet className="w-3.5 h-3.5 flex-shrink-0" />
+            <span className="line-clamp-2">{entry.description}</span>
+          </div>
+          <div className="flex items-center gap-2 mt-1 flex-wrap">
             {entry.status === 'pending' && (
               <span className="text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-500 px-2 py-0.5 rounded-full font-medium">{t('advanceCard.pending')}</span>
             )}
@@ -44,7 +47,7 @@ export default function AdvancePaymentEntryCard({ entry, onDelete, onEdit, onReq
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="font-bold text-red-600 dark:text-red-500 text-base">−₪{Math.round(entry.amount || 0)}</span>
+        <span className="font-bold text-red-600 dark:text-red-500 text-base whitespace-nowrap">−₪{Math.round(entry.amount || 0)}</span>
 
         {!entry.deletion_requested && (
           <button onClick={() => onEdit(entry)} className="flex items-center justify-center w-11 h-11 rounded-full text-muted-foreground hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-600 transition-colors">

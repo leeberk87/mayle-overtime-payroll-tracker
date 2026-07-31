@@ -275,6 +275,7 @@ const en = {
     requestDeletionDesc: 'Please provide a reason for deleting this advance. Your request will be reviewed by the admin.',
     deletionReasonPlaceholder: 'Reason for deletion (e.g. entered by mistake)',
     submitRequest: 'Submit Request',
+    paymentLabel: 'Payment',
   },
   summaryCard: {
     title: 'Monthly Summary',

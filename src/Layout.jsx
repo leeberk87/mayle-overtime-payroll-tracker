@@ -68,8 +68,8 @@ export default function Layout({ children, currentPageName }) {
 
       {/* Bottom Navigation - mobile only */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-md border-t border-border safe-bottom safe-left safe-right">
-        <div className="px-4">
-          <div className="flex items-center justify-between py-1.5">
+        <div className="px-6 pt-2">
+          <div className="flex items-center justify-between pb-3">
             <button
               onClick={() => { activeTab === 'Home' ? resetTab('Home') : navigateToTab('Home'); }}
               className={`${navLinkClass('Home')} py-2.5 px-4`}
@@ -108,8 +108,7 @@ export default function Layout({ children, currentPageName }) {
       </nav>
 
       {/* Bottom padding for mobile nav — removed on desktop */}
-      <div className="h-16 md:h-0 safe-bottom" />
-
+      <div className="h-20 md:h-0 safe-bottom" />
 
     </div>
   );
