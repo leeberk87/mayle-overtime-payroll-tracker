@@ -1,0 +1,26 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "role": {
+      "type": "string",
+      "enum": [
+        "admin",
+        "user"
+      ],
+      "default": "user",
+      "description": "User role in the app"
+    },
+    "notification_email": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether to receive email notifications"
+    },
+    "notification_in_app": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether to receive in-app notifications"
+    }
+  },
+  "required": []
+}

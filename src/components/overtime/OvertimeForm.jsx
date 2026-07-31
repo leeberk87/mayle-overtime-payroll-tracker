@@ -144,7 +144,7 @@ export default function OvertimeForm({ open, onOpenChange, onSubmit, settings, i
           </div>
 
           {/* Time Pickers */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-4">
             <div className="space-y-2">
               <Label className="text-sm font-medium text-slate-700">{t('overtimeForm.startTime')}</Label>
               <TimePicker value={startTime} onChange={setStartTime} />

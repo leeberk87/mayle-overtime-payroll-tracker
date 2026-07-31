@@ -6,13 +6,16 @@ import { format } from 'date-fns';
 import AddEntryMenu from '@/components/overtime/AddEntryMenu';
 import OvertimeForm from '@/components/overtime/OvertimeForm';
 import ExpenseForm from '@/components/overtime/ExpenseForm';
+import AdvancePaymentForm from '@/components/overtime/AdvancePaymentForm';
 
 export default function GlobalEntryModals() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [expenseFormOpen, setExpenseFormOpen] = useState(false);
+  const [advanceFormOpen, setAdvanceFormOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState(null);
   const [editingExpense, setEditingExpense] = useState(null);
+  const [editingAdvance, setEditingAdvance] = useState(null);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -23,6 +26,9 @@ export default function GlobalEntryModals() {
       } else if (e.detail?.type === 'edit-expense') {
         setEditingExpense(e.detail.entry);
         setExpenseFormOpen(true);
+      } else if (e.detail?.type === 'edit-advance') {
+        setEditingAdvance(e.detail.entry);
+        setAdvanceFormOpen(true);
       } else {
         setMenuOpen(true);
       }
@@ -98,6 +104,33 @@ export default function GlobalEntryModals() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['expenses'] }),
   });
 
+  // Save advance payment mutation (optimistic)
+  const saveAdvanceMutation = useMutation({
+    mutationFn: (payload) => {
+      if (payload.id) return base44.entities.AdvancePayment.update(payload.id, payload.data);
+      return base44.entities.AdvancePayment.create(payload);
+    },
+    onMutate: async (payload) => {
+      await queryClient.cancelQueries({ queryKey: ['advance-payments'] });
+      const prev = queryClient.getQueryData(['advance-payments']);
+      queryClient.setQueryData(['advance-payments'], (old = []) => {
+        if (payload.id) return old.map(a => a.id === payload.id ? { ...a, ...payload.data } : a);
+        return [{ ...payload, id: `optimistic-${Date.now()}`, status: 'pending' }, ...old];
+      });
+      return { prev };
+    },
+    onError: (_, __, ctx) => {
+      if (ctx?.prev) queryClient.setQueryData(['advance-payments'], ctx.prev);
+      toast.error('Failed to save advance. Please try again.');
+    },
+    onSuccess: (_, variables) => {
+      setAdvanceFormOpen(false);
+      setEditingAdvance(null);
+      toast.success(variables.id ? 'Advance updated!' : 'Advance request submitted!');
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['advance-payments'] }),
+  });
+
   return (
     <>
       {menuOpen && (
@@ -105,6 +138,7 @@ export default function GlobalEntryModals() {
           onClose={() => setMenuOpen(false)}
           onSelectOvertme={() => { setMenuOpen(false); setFormOpen(true); }}
           onSelectExpense={() => { setMenuOpen(false); setExpenseFormOpen(true); }}
+          onSelectAdvance={() => { setMenuOpen(false); setAdvanceFormOpen(true); }}
         />
       )}
       <OvertimeForm 
@@ -121,6 +155,13 @@ export default function GlobalEntryModals() {
         onSubmit={saveExpenseMutation.mutate}
         isLoading={saveExpenseMutation.isPending}
         editingEntry={editingExpense}
+      />
+      <AdvancePaymentForm
+        open={advanceFormOpen}
+        onOpenChange={(open) => { setAdvanceFormOpen(open); if (!open) setEditingAdvance(null); }}
+        onSubmit={saveAdvanceMutation.mutate}
+        isLoading={saveAdvanceMutation.isPending}
+        editingEntry={editingAdvance}
       />
     </>
   );

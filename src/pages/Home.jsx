@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Clock, FileText, Receipt, ClipboardCheck } from "lucide-react";
+import { Plus, Clock, FileText, Receipt, ClipboardCheck, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from 'react-router-dom';
 
@@ -15,6 +15,7 @@ import SalarySummaryCard from '@/components/overtime/SalarySummaryCard';
 import OvertimeEntryCard from '@/components/overtime/OvertimeEntryCard';
 import MonthSelector from '@/components/overtime/MonthSelector';
 import ExpenseEntryCard from '@/components/overtime/ExpenseEntryCard';
+import AdvancePaymentEntryCard from '@/components/overtime/AdvancePaymentEntryCard';
 import PullToRefresh from '@/components/PullToRefresh';
 import { useLanguage } from '@/lib/LanguageContext';
 
@@ -108,6 +109,12 @@ export default function Home() {
     queryFn: () => base44.entities.Expense.list('-date'),
   });
 
+  // Fetch advance payments
+  const { data: advances = [], isLoading: advancesLoading } = useQuery({
+    queryKey: ['advance-payments'],
+    queryFn: () => base44.entities.AdvancePayment.list('-date'),
+  });
+
   // Filter expenses by month (and by user if not admin)
   const filteredExpenses = useMemo(() => {
     const selectedYM = format(selectedMonth, 'yyyy-MM');
@@ -123,11 +130,27 @@ export default function Home() {
     filteredExpenses.filter(e => e.status !== 'declined').reduce((sum, e) => sum + (e.amount || 0), 0),
   [filteredExpenses]);
 
+  // Filter advances by month (and by user if not admin)
+  const filteredAdvances = useMemo(() => {
+    const selectedYM = format(selectedMonth, 'yyyy-MM');
+    return advances.filter(a => {
+      const advanceYM = (a.date || '').slice(0, 7);
+      const inMonth = advanceYM === selectedYM;
+      const ownedByUser = isAdmin || !currentUser || a.submitted_by === currentUser.email;
+      return inMonth && ownedByUser;
+    });
+  }, [advances, selectedMonth, isAdmin, currentUser]);
+
+  const totalAdvances = useMemo(() =>
+    filteredAdvances.filter(a => a.status !== 'declined').reduce((sum, a) => sum + (a.amount || 0), 0),
+  [filteredAdvances]);
+
   const pendingCount = useMemo(() => {
     const ps = filteredSessions.filter(s => s.status === 'pending' || s.deletion_requested).length;
     const pe = filteredExpenses.filter(e => e.status === 'pending' || e.deletion_requested).length;
-    return ps + pe;
-  }, [filteredSessions, filteredExpenses]);
+    const pa = filteredAdvances.filter(a => a.status === 'pending' || a.deletion_requested).length;
+    return ps + pe + pa;
+  }, [filteredSessions, filteredExpenses, filteredAdvances]);
 
   // Delete expense mutation (optimistic)
   const deleteExpenseMutation = useMutation({
@@ -165,10 +188,47 @@ export default function Home() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['expenses'] }),
   });
 
+  // Delete advance mutation (optimistic)
+  const deleteAdvanceMutation = useMutation({
+    mutationFn: (id) => base44.entities.AdvancePayment.delete(id),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ['advance-payments'] });
+      const prev = queryClient.getQueryData(['advance-payments']);
+      queryClient.setQueryData(['advance-payments'], (old = []) => old.filter(a => a.id !== id));
+      return { prev };
+    },
+    onError: (_, __, ctx) => {
+      if (ctx?.prev) queryClient.setQueryData(['advance-payments'], ctx.prev);
+      toast.error(t('toasts.advanceDeleteError'));
+    },
+    onSuccess: () => toast.success(t('toasts.advanceDeleted')),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['advance-payments'] }),
+  });
+
+  // Request advance deletion mutation (optimistic)
+  const requestAdvanceDeletionMutation = useMutation({
+    mutationFn: ({ id, reason }) => base44.entities.AdvancePayment.update(id, { deletion_requested: true, deletion_reason: reason }),
+    onMutate: async ({ id, reason }) => {
+      await queryClient.cancelQueries({ queryKey: ['advance-payments'] });
+      const prev = queryClient.getQueryData(['advance-payments']);
+      queryClient.setQueryData(['advance-payments'], (old = []) =>
+        old.map(a => a.id === id ? { ...a, deletion_requested: true, deletion_reason: reason } : a)
+      );
+      return { prev };
+    },
+    onError: (_, __, ctx) => {
+      if (ctx?.prev) queryClient.setQueryData(['advance-payments'], ctx.prev);
+      toast.error(t('toasts.deletionRequestError'));
+    },
+    onSuccess: () => toast.success(t('toasts.deletionRequestSent')),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['advance-payments'] }),
+  });
+
   const handleRefresh = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['overtime-sessions'] }),
       queryClient.invalidateQueries({ queryKey: ['expenses'] }),
+      queryClient.invalidateQueries({ queryKey: ['advance-payments'] }),
       queryClient.invalidateQueries({ queryKey: ['settings'] }),
     ]);
   };
@@ -181,7 +241,11 @@ export default function Home() {
     window.dispatchEvent(new CustomEvent('open-add-entry-menu', { detail: { type: 'edit-expense', entry: expense } }));
   };
 
-  const isLoading = settingsLoading || sessionsLoading || expensesLoading;
+  const handleEditAdvance = (advance) => {
+    window.dispatchEvent(new CustomEvent('open-add-entry-menu', { detail: { type: 'edit-advance', entry: advance } }));
+  };
+
+  const isLoading = settingsLoading || sessionsLoading || expensesLoading || advancesLoading;
 
   const { pullProgress, isRefreshing } = usePullToRefresh(() => {
     queryClient.invalidateQueries();
@@ -301,6 +365,42 @@ export default function Home() {
                   onDelete={deleteExpenseMutation.mutate}
                   onEdit={handleEditExpense}
                   onRequestDeletion={(id, reason) => requestExpenseDeletionMutation.mutate({ id, reason })}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Advance Payments */}
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Wallet className="w-4 h-4" />
+              {t('home.advancePayments')}
+            </h2>
+            <span className="text-xs text-muted-foreground">
+              {filteredAdvances.length} {filteredAdvances.length === 1 ? t('home.entry') : t('home.entries')}
+              {filteredAdvances.length > 0 && ` · ₪${Math.round(totalAdvances)}`}
+            </span>
+          </div>
+
+          {isLoading ? (
+            <Skeleton className="h-20 w-full rounded-xl" />
+          ) : filteredAdvances.length === 0 ? (
+            <div className="bg-card rounded-xl border border-border p-6 text-center">
+              <Wallet className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
+              <p className="text-muted-foreground text-sm">{t('home.noAdvances')}</p>
+            </div>
+          ) : (
+            <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
+              {filteredAdvances.map(advance => (
+                <AdvancePaymentEntryCard
+                  key={advance.id}
+                  entry={advance}
+                  isAdmin={isAdmin}
+                  onDelete={deleteAdvanceMutation.mutate}
+                  onEdit={handleEditAdvance}
+                  onRequestDeletion={(id, reason) => requestAdvanceDeletionMutation.mutate({ id, reason })}
                 />
               ))}
             </div>

@@ -1,13 +1,13 @@
 import React from 'react';
-import BottomSheetSelect from '@/components/ui/BottomSheetSelect';
-import { Clock } from 'lucide-react';
+import WheelPicker from '@/components/ui/WheelPicker';
 
 const hourOptions = Array.from({ length: 24 }, (_, i) => {
   const val = String(i).padStart(2, '0');
   return { value: val, label: val };
 });
 
-const minuteOptions = ['00', '10', '20', '30', '40', '50'].map(m => ({
+// Preserve the 10-minute increments used by the overtime calculations
+const minuteOptions = ['00', '10', '20', '30', '40', '50'].map((m) => ({
   value: m,
   label: m,
 }));
@@ -24,25 +24,16 @@ export default function TimePicker({ value, onChange }) {
   };
 
   return (
-    <div className="flex items-center gap-1">
-      <Clock className="w-4 h-4 text-muted-foreground shrink-0" />
-      <BottomSheetSelect
-        value={hour}
-        onValueChange={handleHour}
-        options={hourOptions}
-        placeholder="HH"
-        title="Select Hour"
-        triggerClassName="h-11 w-20"
-      />
-      <span className="text-muted-foreground font-semibold">:</span>
-      <BottomSheetSelect
-        value={minute}
-        onValueChange={handleMinute}
-        options={minuteOptions}
-        placeholder="MM"
-        title="Select Minute"
-        triggerClassName="h-11 w-20"
-      />
+    <div className="flex items-stretch gap-2">
+      <div className="flex-1">
+        <WheelPicker items={hourOptions} value={hour || '00'} onChange={handleHour} />
+      </div>
+      <div className="flex items-center">
+        <span className="text-2xl font-bold text-muted-foreground">:</span>
+      </div>
+      <div className="flex-1">
+        <WheelPicker items={minuteOptions} value={minute || '00'} onChange={handleMinute} />
+      </div>
     </div>
   );
 }

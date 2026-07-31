@@ -9,6 +9,7 @@ const tr = {
     cta: 'Please log in to review and approve or decline the submission.',
     overtime: 'overtime',
     expense: 'expense',
+    advance: 'advance payment',
   },
   es: {
     subject: (type: string) => `Nueva ${type} Enviada`,
@@ -17,6 +18,7 @@ const tr = {
     cta: 'Por favor, inicia sesión para revisar y aprobar o rechazar el envío.',
     overtime: 'horas extra',
     expense: 'gasto',
+    advance: 'adelanto',
   },
   he: {
     subject: (type: string) => `הוגשה ${type} חדשה`,
@@ -25,6 +27,7 @@ const tr = {
     cta: 'אנא התחבר כדי לסקור ולאשר או לדחות את ההגשה.',
     overtime: 'שעות נוספות',
     expense: 'הוצאה',
+    advance: 'מקדמה',
   },
 };
 
@@ -48,7 +51,7 @@ Deno.serve(async (req) => {
     for (const admin of admins) {
       const lang = getLang(admin);
       const strings = tr[lang];
-      const localType = entry_type === 'overtime' ? strings.overtime : strings.expense;
+      const localType = entry_type === 'overtime' ? strings.overtime : entry_type === 'expense' ? strings.expense : strings.advance;
       const title = strings.subject(localType);
       const message = strings.body(submitter_name, localType, entry_date);
 
