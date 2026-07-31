@@ -225,6 +225,8 @@ const he = {
     saving: 'שומר...',
   },
   advanceForm: {
+    titleNewAdmin: 'רשום מקדמה',
+    saveAdmin: 'רשום מקדמה',
     titleNew: 'בקש מקדמה',
     titleEdit: 'ערוך מקדמה',
     date: 'תאריך',
@@ -281,6 +283,7 @@ const he = {
     overtimePay: 'שעות נוספות',
     worked: '{hours} עבד',
     expenses: 'הוצאות',
+    advances: 'מקדמות',
     grandTotal: 'סה"כ',
   },
   addMenu: {

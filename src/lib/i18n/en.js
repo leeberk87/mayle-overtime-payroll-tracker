@@ -225,6 +225,8 @@ const en = {
     saving: 'Saving...',
   },
   advanceForm: {
+    titleNewAdmin: 'Record Advance',
+    saveAdmin: 'Record Advance',
     titleNew: 'Request Advance',
     titleEdit: 'Edit Advance',
     date: 'Date',
@@ -281,6 +283,7 @@ const en = {
     overtimePay: 'Overtime Pay',
     worked: '{hours} worked',
     expenses: 'Expenses',
+    advances: 'Advances',
     grandTotal: 'Grand Total',
   },
   addMenu: {

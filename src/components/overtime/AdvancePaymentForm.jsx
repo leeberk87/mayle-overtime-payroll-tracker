@@ -66,9 +66,10 @@ export default function AdvancePaymentForm({ open, onOpenChange, onSubmit, isLoa
   };
 
   const isValid = description.trim() && Number(amount) > 0 && !!currentUser;
+  const isAdmin = currentUser?.role === 'admin';
 
   return (
-    <BottomSheet open={open} onOpenChange={onOpenChange} title={editingEntry ? t('advanceForm.titleEdit') : t('advanceForm.titleNew')}>
+    <BottomSheet open={open} onOpenChange={onOpenChange} title={editingEntry ? t('advanceForm.titleEdit') : isAdmin ? t('advanceForm.titleNewAdmin') : t('advanceForm.titleNew')}>
       <div className="space-y-4">
         {/* Date */}
         <div className="space-y-1">
@@ -128,9 +129,9 @@ export default function AdvancePaymentForm({ open, onOpenChange, onSubmit, isLoa
         <Button
           onClick={handleSubmit}
           disabled={!isValid || isLoading}
-          className="w-full bg-indigo-600 hover:bg-indigo-700 py-5"
+          className="w-full bg-red-600 hover:bg-red-700 py-5"
         >
-          {isLoading ? t('advanceForm.saving') : editingEntry ? t('advanceForm.update') : t('advanceForm.save')}
+          {isLoading ? t('advanceForm.saving') : editingEntry ? t('advanceForm.update') : isAdmin ? t('advanceForm.saveAdmin') : t('advanceForm.save')}
         </Button>
       </div>
     </BottomSheet>

@@ -225,6 +225,8 @@ const es = {
     saving: 'Guardando...',
   },
   advanceForm: {
+    titleNewAdmin: 'Registrar Adelanto',
+    saveAdmin: 'Registrar Adelanto',
     titleNew: 'Solicitar Adelanto',
     titleEdit: 'Editar Adelanto',
     date: 'Fecha',
@@ -281,6 +283,7 @@ const es = {
     overtimePay: 'Horas Extra',
     worked: '{hours} trabajadas',
     expenses: 'Gastos',
+    advances: 'Adelantos',
     grandTotal: 'Total',
   },
   addMenu: {

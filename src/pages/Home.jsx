@@ -290,6 +290,7 @@ export default function Home() {
             totalOtPay={totalOtPay}
             totalOtHours={totalOtHours}
             totalExpenses={totalExpenses}
+            totalAdvances={totalAdvances}
           />
         )}
 

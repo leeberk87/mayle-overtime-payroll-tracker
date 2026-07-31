@@ -23,8 +23,8 @@ export default function AdvancePaymentEntryCard({ entry, onDelete, onEdit, onReq
   return (
     <div className="bg-card rounded-xl border border-border p-4 flex items-start justify-between shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-start gap-3">
-        <div className="p-2 bg-indigo-50 dark:bg-indigo-950/30 rounded-lg mt-0.5 flex-shrink-0">
-          <Wallet className="w-4 h-4 text-indigo-600 dark:text-indigo-500" />
+        <div className="p-2 bg-red-50 dark:bg-red-950/30 rounded-lg mt-0.5 flex-shrink-0">
+          <Wallet className="w-4 h-4 text-red-600 dark:text-red-500" />
         </div>
         <div>
           <p className="font-semibold text-foreground leading-tight">{entry.description}</p>
@@ -44,7 +44,7 @@ export default function AdvancePaymentEntryCard({ entry, onDelete, onEdit, onReq
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="font-bold text-indigo-700 dark:text-indigo-500 text-base">₪{Math.round(entry.amount || 0)}</span>
+        <span className="font-bold text-red-600 dark:text-red-500 text-base">−₪{Math.round(entry.amount || 0)}</span>
 
         {!entry.deletion_requested && (
           <button onClick={() => onEdit(entry)} className="flex items-center justify-center w-11 h-11 rounded-full text-muted-foreground hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-600 transition-colors">
