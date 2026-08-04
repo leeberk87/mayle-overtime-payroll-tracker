@@ -67,43 +67,41 @@ export default function Layout({ children, currentPageName }) {
       </div>
 
       {/* Bottom Navigation - mobile only */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-md border-t border-border safe-bottom safe-left safe-right">
-        <div className="px-6 pt-2">
-          <div className="flex items-center justify-between pb-3">
-            <button
-              onClick={() => { activeTab === 'Home' ? resetTab('Home') : navigateToTab('Home'); }}
-              className={`${navLinkClass('Home')} py-2.5 px-4`}
-            >
-              <Home className="w-4 h-4" />
-              <span className="text-[10px] mt-0.5 font-medium">{t('nav.home')}</span>
-            </button>
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-md border-t border-border safe-left safe-right" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <div className={`grid ${isAdmin ? 'grid-cols-4' : 'grid-cols-3'} pt-2 pb-2`}>
+          <button
+            onClick={() => { activeTab === 'Home' ? resetTab('Home') : navigateToTab('Home'); }}
+            className={`${navLinkClass('Home')} py-2`}
+          >
+            <Home className="w-4 h-4" />
+            <span className="text-[10px] mt-0.5 font-medium">{t('nav.home')}</span>
+          </button>
 
-            {isAdmin && (
-              <button
-                onClick={() => { activeTab === 'ApprovalDashboard' ? resetTab('ApprovalDashboard') : navigateToTab('ApprovalDashboard'); }}
-                className={`${navLinkClass('ApprovalDashboard')} py-2.5 px-4`}
-              >
-                <ClipboardCheck className="w-4 h-4" />
-                <span className="text-[10px] mt-0.5 font-medium">{t('nav.approvals')}</span>
-              </button>
-            )}
-
+          {isAdmin && (
             <button
-              onClick={() => { activeTab === 'Settings' ? resetTab('Settings') : navigateToTab('Settings'); }}
-              className={`${navLinkClass('Settings')} py-2.5 px-4`}
+              onClick={() => { activeTab === 'ApprovalDashboard' ? resetTab('ApprovalDashboard') : navigateToTab('ApprovalDashboard'); }}
+              className={`${navLinkClass('ApprovalDashboard')} py-2`}
             >
-              <Settings className="w-4 h-4" />
-              <span className="text-[10px] mt-0.5 font-medium">{t('nav.settings')}</span>
+              <ClipboardCheck className="w-4 h-4" />
+              <span className="text-[10px] mt-0.5 font-medium">{t('nav.approvals')}</span>
             </button>
+          )}
 
-            <button
-              onClick={() => window.dispatchEvent(new CustomEvent('open-add-entry-menu'))}
-              className="flex flex-col items-center justify-center py-2.5 px-4 rounded-xl transition-colors text-slate-400 active:text-slate-600"
-            >
-              <Plus className="w-4 h-4" />
-              <span className="text-[10px] mt-0.5 font-medium">{t('nav.addEntry')}</span>
-            </button>
-          </div>
+          <button
+            onClick={() => { activeTab === 'Settings' ? resetTab('Settings') : navigateToTab('Settings'); }}
+            className={`${navLinkClass('Settings')} py-2`}
+          >
+            <Settings className="w-4 h-4" />
+            <span className="text-[10px] mt-0.5 font-medium">{t('nav.settings')}</span>
+          </button>
+
+          <button
+            onClick={() => window.dispatchEvent(new CustomEvent('open-add-entry-menu'))}
+            className="flex flex-col items-center justify-center py-2 rounded-xl transition-colors text-slate-400 active:text-slate-600"
+          >
+            <Plus className="w-4 h-4" />
+            <span className="text-[10px] mt-0.5 font-medium">{t('nav.addEntry')}</span>
+          </button>
         </div>
       </nav>
 
